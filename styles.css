@@ -106,6 +106,24 @@
   padding-bottom: 0;
 }
 
+.snippet-toggle-template-setting {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.snippet-toggle-template-setting .setting-item-control {
+  width: 100%;
+  max-width: 100%;
+  justify-content: flex-start;
+}
+
+.snippet-toggle-template-setting .setting-item-control textarea {
+  width: 100%;
+  min-height: 8em;
+  font-family: var(--font-monospace);
+  resize: vertical;
+}
+
 .snippet-toggle-settings-desc {
   margin-bottom: var(--size-4-4);
   color: var(--text-muted);

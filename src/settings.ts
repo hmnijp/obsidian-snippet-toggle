@@ -62,8 +62,12 @@ export class SnippetToggleSettingTab extends PluginSettingTab {
 					}),
 			);
 
-		new Setting(ownSettings)
-			.setName('Snippet template')
+		const templateBlock = containerEl.createDiv({ cls: 'snippet-toggle-settings-block' });
+		templateBlock.createDiv({ text: 'Snippet template', cls: 'snippet-toggle-settings-block-title' });
+
+		new Setting(templateBlock)
+			.setClass('snippet-toggle-template-setting')
+			.setName('Default CSS')
 			.setDesc('CSS inserted into the code field when creating a new snippet.')
 			.addTextArea((area) => {
 				area
@@ -73,7 +77,7 @@ export class SnippetToggleSettingTab extends PluginSettingTab {
 						this.plugin.settings.snippetTemplate = value;
 						await this.plugin.saveSettings();
 					});
-				area.inputEl.rows = 6;
+				area.inputEl.rows = 8;
 			});
 
 		const names = getSnippetNames(this.app);
