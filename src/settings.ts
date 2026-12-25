@@ -19,7 +19,7 @@ export const DEFAULT_SETTINGS: SnippetToggleSettings = {
 	showSettingsRow: true,
 	popupScale: 1,
 	snippetTemplate: '',
-	defaultSnippetName: '',
+	defaultSnippetName: 'snippet',
 	editSnippetAction: 'external',
 };
 
