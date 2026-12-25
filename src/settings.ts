@@ -146,7 +146,7 @@ export class SnippetToggleSettingTab extends PluginSettingTab {
 			.setDesc('Name prefilled when creating a new snippet. If a snippet with this name exists, a number is added.')
 			.addText((text) =>
 				text
-					.setPlaceholder('snippet')
+					.setPlaceholder('Snippet')
 					.setValue(this.plugin.settings.defaultSnippetName)
 					.onChange(async (value) => {
 						this.plugin.settings.defaultSnippetName = value;
