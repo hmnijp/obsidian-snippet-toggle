@@ -28,7 +28,6 @@ export interface CodeEditorOptions {
 	value: string;
 	compact?: boolean;
 	autoHeight?: boolean;
-	lineNumbers?: boolean;
 	ariaLabel?: string;
 	onChange?: (value: string) => void;
 	onSubmit?: () => void;
@@ -65,7 +64,7 @@ export class CodeEditor {
 					history(),
 					drawSelection(),
 					EditorView.lineWrapping,
-					options.lineNumbers ? lineNumbers() : [],
+					lineNumbers(),
 					css(),
 					syntaxHighlighting(obsidianHighlightStyle),
 					keymap.of([...submitBindings, ...defaultKeymap, ...historyKeymap, indentWithTab]),

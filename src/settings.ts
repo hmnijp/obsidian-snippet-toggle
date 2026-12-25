@@ -157,7 +157,6 @@ export class SnippetToggleSettingTab extends PluginSettingTab {
 		this.templateEditor = new CodeEditor(templateBlock, {
 			value: this.plugin.settings.snippetTemplate,
 			autoHeight: true,
-			lineNumbers: true,
 			ariaLabel: 'Snippet template',
 			onChange: (value) => {
 				this.plugin.settings.snippetTemplate = value;

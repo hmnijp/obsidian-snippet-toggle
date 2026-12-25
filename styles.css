@@ -174,9 +174,6 @@
   border-right: 1px solid var(--background-modifier-border);
   font-size: var(--font-ui-smaller);
   font-variant-numeric: tabular-nums;
-}
-
-.snippet-toggle-code-editor.is-auto .cm-gutters {
   align-self: stretch;
 }
 
