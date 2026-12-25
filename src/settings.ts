@@ -65,20 +65,15 @@ export class SnippetToggleSettingTab extends PluginSettingTab {
 		const templateBlock = containerEl.createDiv({ cls: 'snippet-toggle-settings-block' });
 		templateBlock.createDiv({ text: 'Snippet template', cls: 'snippet-toggle-settings-block-title' });
 
-		new Setting(templateBlock)
-			.setClass('snippet-toggle-template-setting')
-			.setName('Default CSS')
-			.setDesc('CSS inserted into the code field when creating a new snippet.')
-			.addTextArea((area) => {
-				area
-					.setPlaceholder('/* CSS */')
-					.setValue(this.plugin.settings.snippetTemplate)
-					.onChange(async (value) => {
-						this.plugin.settings.snippetTemplate = value;
-						await this.plugin.saveSettings();
-					});
-				area.inputEl.rows = 8;
-			});
+		const templateInput = templateBlock.createEl('textarea', {
+			cls: 'snippet-toggle-template-input',
+			attr: { placeholder: '/* CSS */', rows: '8' },
+		});
+		templateInput.value = this.plugin.settings.snippetTemplate;
+		templateInput.addEventListener('input', () => {
+			this.plugin.settings.snippetTemplate = templateInput.value;
+			void this.plugin.saveSettings();
+		});
 
 		const names = getSnippetNames(this.app);
 		if (names.length === 0) {

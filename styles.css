@@ -106,18 +106,7 @@
   padding-bottom: 0;
 }
 
-.snippet-toggle-template-setting {
-  flex-direction: column;
-  align-items: stretch;
-}
-
-.snippet-toggle-template-setting .setting-item-control {
-  width: 100%;
-  max-width: 100%;
-  justify-content: flex-start;
-}
-
-.snippet-toggle-template-setting .setting-item-control textarea {
+.snippet-toggle-template-input {
   width: 100%;
   min-height: 8em;
   font-family: var(--font-monospace);
