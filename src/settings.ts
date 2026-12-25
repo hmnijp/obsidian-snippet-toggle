@@ -10,6 +10,7 @@ export interface SnippetToggleSettings {
 	showSettingsRow: boolean;
 	popupScale: number;
 	snippetTemplate: string;
+	defaultSnippetName: string;
 	editSnippetAction: SnippetEditAction;
 }
 
@@ -18,6 +19,7 @@ export const DEFAULT_SETTINGS: SnippetToggleSettings = {
 	showSettingsRow: true,
 	popupScale: 1,
 	snippetTemplate: '',
+	defaultSnippetName: '',
 	editSnippetAction: 'external',
 };
 
@@ -138,6 +140,20 @@ export class SnippetToggleSettingTab extends PluginSettingTab {
 
 		const templateBlock = containerEl.createDiv({ cls: 'snippet-toggle-settings-block' });
 		templateBlock.createDiv({ text: 'Snippet template', cls: 'snippet-toggle-settings-block-title' });
+
+		new Setting(templateBlock)
+			.setName('Default name')
+			.setDesc('Name prefilled when creating a new snippet. If a snippet with this name exists, a number is added.')
+			.addText((text) =>
+				text
+					.setPlaceholder('snippet')
+					.setValue(this.plugin.settings.defaultSnippetName)
+					.onChange(async (value) => {
+						this.plugin.settings.defaultSnippetName = value;
+						await this.plugin.saveSettings();
+					}),
+			);
+
 		this.templateEditor = new CodeEditor(templateBlock, {
 			value: this.plugin.settings.snippetTemplate,
 			autoHeight: true,

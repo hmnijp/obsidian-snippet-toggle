@@ -72,6 +72,22 @@ export async function saveSnippetFile(app: App, name: string, content: string): 
 	await customCss.readSnippets(true);
 }
 
+export function getUniqueSnippetName(app: App, rawBase: string): string {
+	const base = normalizeSnippetName(rawBase);
+	if (!base) {
+		return '';
+	}
+	const existing = new Set(getCustomCss(app).snippets);
+	if (!existing.has(base)) {
+		return base;
+	}
+	let index = 1;
+	while (existing.has(`${base}-${index}`)) {
+		index++;
+	}
+	return `${base}-${index}`;
+}
+
 export async function createSnippetFile(app: App, name: string, content: string): Promise<boolean> {
 	const path = getCustomCss(app).getSnippetPath(name);
 	if (await app.vault.adapter.exists(path)) {

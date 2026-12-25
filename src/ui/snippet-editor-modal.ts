@@ -4,6 +4,7 @@ import type SnippetTogglePlugin from '../main';
 import { getCustomCss } from '../types';
 import {
 	createSnippetFile,
+	getUniqueSnippetName,
 	normalizeSnippetName,
 	openSnippet,
 	reloadSnippets,
@@ -40,6 +41,8 @@ export class SnippetEditorModal extends Modal {
 				this.close();
 				return;
 			}
+		} else {
+			this.name = getUniqueSnippetName(this.app, this.plugin.settings.defaultSnippetName);
 		}
 		this.build();
 	}
