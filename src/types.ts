@@ -1,0 +1,20 @@
+import type { App, Events } from 'obsidian';
+
+export interface CustomCss {
+	snippets: string[];
+	enabledSnippets: Set<string>;
+	events: Events;
+	getSnippetsFolder(): string;
+	getSnippetPath(name: string): string;
+	setCssEnabledStatus(name: string, enabled: boolean): void;
+	readSnippets(reload?: boolean): Promise<void>;
+	requestLoadSnippets(): void;
+}
+
+export function getCustomCss(app: App): CustomCss {
+	return (app as unknown as { customCss: CustomCss }).customCss;
+}
+
+export function openWithDefaultApp(app: App, path: string): void {
+	(app as unknown as { openWithDefaultApp(path: string): void }).openWithDefaultApp(path);
+}

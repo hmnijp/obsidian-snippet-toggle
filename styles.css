@@ -1,0 +1,136 @@
+.snippet-toggle-popup {
+  position: fixed;
+  top: unset;
+  left: unset;
+  bottom: calc(var(--status-bar-height, 32px) + var(--size-4-2));
+  right: var(--size-4-2);
+  width: max-content;
+  min-width: 200px;
+  max-width: 400px;
+  max-height: calc(100vh - var(--status-bar-height, 32px) - var(--header-height, 40px) - var(--size-4-4));
+  overflow-y: auto;
+  background: var(--background-primary);
+  border: 1px solid var(--modal-border-color, var(--background-modifier-border));
+  border-radius: var(--radius-l, 12px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  z-index: var(--layer-popover, 100);
+  padding: var(--size-4-2) 0;
+  zoom: var(--snippet-toggle-popup-scale, 1);
+}
+
+.snippet-toggle-popup .setting-item {
+  padding: var(--size-4-1) var(--size-4-4);
+  border-bottom: none;
+  background: transparent;
+}
+
+.snippet-toggle-popup .setting-item-name {
+  font-size: var(--font-ui-medium);
+  overflow-wrap: anywhere;
+}
+
+.snippet-toggle-popup .setting-item-description {
+  display: none;
+}
+
+.snippet-toggle-popup-empty {
+  margin: 0;
+  padding: var(--size-4-1) var(--size-4-4);
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+
+.snippet-toggle-icon-button {
+  display: inline-flex;
+  align-items: center;
+  height: auto;
+  opacity: 0.4;
+  cursor: pointer;
+  padding: 0 4px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: var(--text-normal);
+  --icon-size: var(--icon-m);
+}
+
+.snippet-toggle-icon-button:hover {
+  opacity: 0.8;
+}
+
+.snippet-toggle-popup.keyboard-nav .checkbox-container:focus {
+  outline: 3px solid var(--interactive-accent);
+  outline-offset: 3px;
+  border-radius: var(--radius-s);
+}
+
+.snippet-toggle-popup-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--size-4-2);
+  margin-top: var(--size-4-1);
+  padding: var(--size-4-1) var(--size-4-4) 0;
+  border-top: 1px solid var(--background-modifier-border);
+}
+
+.snippet-toggle-popup-footer-left,
+.snippet-toggle-popup-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-1);
+}
+
+.snippet-toggle-popup-footer-name {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.snippet-toggle-settings-block {
+  margin-bottom: var(--size-4-4);
+  padding: var(--size-4-2) var(--size-4-3);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  background: var(--background-secondary);
+}
+
+.snippet-toggle-settings-block-title {
+  margin-bottom: var(--size-4-2);
+  color: var(--text-normal);
+  font-size: var(--font-ui-medium);
+  font-weight: var(--font-semibold);
+}
+
+.snippet-toggle-settings-block .setting-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.snippet-toggle-settings-desc {
+  margin-bottom: var(--size-4-4);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.snippet-toggle-indicator {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  margin-right: var(--size-4-1);
+  align-self: center;
+  flex-shrink: 0;
+}
+
+.snippet-toggle-enabled .snippet-toggle-indicator {
+  background-color: #4caf50;
+}
+
+.snippet-toggle-disabled .snippet-toggle-indicator {
+  background-color: var(--text-muted);
+}
+
+.snippet-toggle-disabled .setting-item-name,
+.snippet-toggle-disabled .setting-item-description {
+  opacity: 0.5;
+}
