@@ -165,7 +165,7 @@
 }
 
 .snippet-toggle-code-editor.is-auto .cm-content {
-  min-height: 4.5em;
+  min-height: calc(20lh);
 }
 
 .snippet-toggle-settings-desc {
