@@ -127,6 +127,26 @@
   outline: none;
 }
 
+.snippet-toggle-code-editor .cm-content {
+  caret-color: var(--caret-color, var(--text-normal));
+}
+
+.snippet-toggle-code-editor .cm-editor .cm-cursor {
+  display: none;
+}
+
+.snippet-toggle-code-editor .cm-editor.cm-focused > .cm-scroller > .cm-cursorLayer .cm-cursor {
+  display: block;
+  border-left: 1.2px solid var(--caret-color, var(--text-normal));
+  margin-left: -0.6px;
+  pointer-events: none;
+}
+
+.snippet-toggle-code-editor .cm-selectionBackground,
+.snippet-toggle-code-editor .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground {
+  background-color: var(--text-selection);
+}
+
 .snippet-toggle-code-editor.is-compact .cm-editor {
   height: 180px;
 }
