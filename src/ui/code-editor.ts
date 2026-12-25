@@ -2,7 +2,7 @@ import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirro
 import { css } from '@codemirror/lang-css';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { EditorState } from '@codemirror/state';
-import { drawSelection, EditorView, keymap } from '@codemirror/view';
+import { drawSelection, EditorView, keymap, lineNumbers } from '@codemirror/view';
 import { tags as t } from '@lezer/highlight';
 
 const obsidianHighlightStyle = HighlightStyle.define([
@@ -28,6 +28,7 @@ export interface CodeEditorOptions {
 	value: string;
 	compact?: boolean;
 	autoHeight?: boolean;
+	lineNumbers?: boolean;
 	ariaLabel?: string;
 	onChange?: (value: string) => void;
 	onSubmit?: () => void;
@@ -64,6 +65,7 @@ export class CodeEditor {
 					history(),
 					drawSelection(),
 					EditorView.lineWrapping,
+					options.lineNumbers ? lineNumbers() : [],
 					css(),
 					syntaxHighlighting(obsidianHighlightStyle),
 					keymap.of([...submitBindings, ...defaultKeymap, ...historyKeymap, indentWithTab]),
