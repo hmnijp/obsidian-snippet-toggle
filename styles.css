@@ -58,6 +58,11 @@
   opacity: 0.8;
 }
 
+.snippet-toggle-icon-button.is-active {
+  opacity: 1;
+  color: var(--text-accent);
+}
+
 .snippet-toggle-popup.keyboard-nav .checkbox-container:focus {
   outline: 3px solid var(--interactive-accent);
   outline-offset: 3px;
@@ -149,6 +154,18 @@
 
 .snippet-toggle-code-editor.is-compact .cm-editor {
   height: 180px;
+}
+
+.snippet-toggle-code-editor.is-auto .cm-editor {
+  height: auto;
+}
+
+.snippet-toggle-code-editor.is-auto .cm-scroller {
+  overflow: visible;
+}
+
+.snippet-toggle-code-editor.is-auto .cm-content {
+  min-height: 4.5em;
 }
 
 .snippet-toggle-settings-desc {

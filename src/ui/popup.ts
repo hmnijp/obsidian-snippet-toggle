@@ -14,19 +14,26 @@ export class SnippetTogglePopup {
 	private closeHandler!: (e: MouseEvent) => void;
 	private keydownHandler!: (e: KeyboardEvent) => void;
 	private snapshot = '';
+	private showAll = false;
+	private refocusShowAll = false;
 
 	constructor(plugin: SnippetTogglePlugin) {
 		this.plugin = plugin;
 	}
 
 	private getShownNames(): string[] {
-		return getSnippetNames(this.plugin.app).filter((name) => this.plugin.settings.managedSnippets[name]);
+		const names = getSnippetNames(this.plugin.app);
+		if (this.showAll) {
+			return names;
+		}
+		return names.filter((name) => this.plugin.settings.managedSnippets[name]);
 	}
 
 	private computeSnapshot(): string {
 		const names = this.getShownNames();
 		return JSON.stringify([
 			this.plugin.settings.showSettingsRow,
+			this.showAll,
 			names.map((name) => [name, isSnippetEnabled(this.plugin.app, name)]),
 		]);
 	}
@@ -89,7 +96,7 @@ export class SnippetTogglePopup {
 
 		if (names.length === 0) {
 			this.containerEl.createEl('p', {
-				text: 'No snippets selected. Configure in settings.',
+				text: this.showAll ? 'No snippets found.' : 'No snippets selected. Configure in settings.',
 				cls: 'snippet-toggle-popup-empty',
 			});
 		}
@@ -133,6 +140,12 @@ export class SnippetTogglePopup {
 		}
 
 		window.setTimeout(() => {
+			if (this.refocusShowAll) {
+				this.refocusShowAll = false;
+				const showAllButton = this.containerEl.querySelector<HTMLElement>('[data-action="show-all"]');
+				showAllButton?.focus();
+				return;
+			}
 			if (focusSnippetName) {
 				const row = this.containerEl.querySelector(`.setting-item[data-snippet-name="${CSS.escape(focusSnippetName)}"]`);
 				const target = row?.querySelector('.checkbox-container') as HTMLElement | null;
@@ -189,6 +202,22 @@ export class SnippetTogglePopup {
 				.catch((err: unknown) => {
 					new Notice(`Failed to reload snippets: ${err instanceof Error ? err.message : String(err)}`);
 				});
+		});
+
+		const showAllButton = this.createIconButton(
+			actions,
+			'list',
+			this.showAll ? 'Show selected snippets only' : 'Show all snippets',
+		);
+		showAllButton.setAttribute('data-action', 'show-all');
+		if (this.showAll) {
+			showAllButton.addClass('is-active');
+		}
+		showAllButton.addEventListener('click', (e) => {
+			e.stopPropagation();
+			this.showAll = !this.showAll;
+			this.refocusShowAll = true;
+			this.refresh();
 		});
 	}
 

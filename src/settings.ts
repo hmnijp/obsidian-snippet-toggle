@@ -97,31 +97,12 @@ export class SnippetToggleSettingTab extends PluginSettingTab {
 					}),
 			);
 
-		const templateBlock = containerEl.createDiv({ cls: 'snippet-toggle-settings-block' });
-		templateBlock.createDiv({ text: 'Snippet template', cls: 'snippet-toggle-settings-block-title' });
-		this.templateEditor = new CodeEditor(templateBlock, {
-			value: this.plugin.settings.snippetTemplate,
-			compact: true,
-			ariaLabel: 'Snippet template',
-			onChange: (value) => {
-				this.plugin.settings.snippetTemplate = value;
-				if (this.templateSaveTimer !== null) {
-					window.clearTimeout(this.templateSaveTimer);
-				}
-				this.templateSaveTimer = window.setTimeout(() => {
-					this.templateSaveTimer = null;
-					void this.plugin.saveSettings();
-				}, 300);
-			},
-		});
-
 		const names = getSnippetNames(this.app);
 		if (names.length === 0) {
 			containerEl.createEl('p', {
 				text: 'No snippets found. Create a snippet from the popup or add a CSS file to the snippets folder.',
 				cls: 'snippet-toggle-settings-desc',
 			});
-			return;
 		}
 
 		for (const name of names) {
@@ -154,5 +135,23 @@ export class SnippetToggleSettingTab extends PluginSettingTab {
 					}),
 			);
 		}
+
+		const templateBlock = containerEl.createDiv({ cls: 'snippet-toggle-settings-block' });
+		templateBlock.createDiv({ text: 'Snippet template', cls: 'snippet-toggle-settings-block-title' });
+		this.templateEditor = new CodeEditor(templateBlock, {
+			value: this.plugin.settings.snippetTemplate,
+			autoHeight: true,
+			ariaLabel: 'Snippet template',
+			onChange: (value) => {
+				this.plugin.settings.snippetTemplate = value;
+				if (this.templateSaveTimer !== null) {
+					window.clearTimeout(this.templateSaveTimer);
+				}
+				this.templateSaveTimer = window.setTimeout(() => {
+					this.templateSaveTimer = null;
+					void this.plugin.saveSettings();
+				}, 300);
+			},
+		});
 	}
 }

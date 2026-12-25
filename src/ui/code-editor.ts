@@ -27,6 +27,7 @@ const obsidianHighlightStyle = HighlightStyle.define([
 export interface CodeEditorOptions {
 	value: string;
 	compact?: boolean;
+	autoHeight?: boolean;
 	ariaLabel?: string;
 	onChange?: (value: string) => void;
 	onSubmit?: () => void;
@@ -39,6 +40,9 @@ export class CodeEditor {
 		const wrapper = containerEl.createDiv({ cls: 'snippet-toggle-code-editor' });
 		if (options.compact) {
 			wrapper.addClass('is-compact');
+		}
+		if (options.autoHeight) {
+			wrapper.addClass('is-auto');
 		}
 
 		const submitBindings = options.onSubmit
