@@ -106,11 +106,29 @@
   padding-bottom: 0;
 }
 
-.snippet-toggle-template-input {
-  width: 100%;
-  min-height: 8em;
-  font-family: var(--font-monospace);
-  resize: vertical;
+.snippet-toggle-code-editor {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+  background: var(--code-background, var(--background-primary));
+  overflow: hidden;
+}
+
+.snippet-toggle-code-editor:focus-within {
+  border-color: var(--background-modifier-border-focus);
+}
+
+.snippet-toggle-code-editor .cm-editor {
+  height: 40vh;
+  background: transparent;
+  color: var(--text-normal);
+}
+
+.snippet-toggle-code-editor .cm-editor.cm-focused {
+  outline: none;
+}
+
+.snippet-toggle-code-editor.is-compact .cm-editor {
+  height: 180px;
 }
 
 .snippet-toggle-settings-desc {

@@ -52,8 +52,24 @@ export async function openSnippetsFolder(app: App): Promise<void> {
 	openWithDefaultApp(app, folder);
 }
 
+function invalidateSnippetCache(app: App, path: string): void {
+	getCustomCss(app).csscache?.delete(path);
+}
+
 export async function reloadSnippets(app: App): Promise<void> {
-	await getCustomCss(app).readSnippets(true);
+	const customCss = getCustomCss(app);
+	for (const name of customCss.snippets) {
+		invalidateSnippetCache(app, customCss.getSnippetPath(name));
+	}
+	await customCss.readSnippets(true);
+}
+
+export async function saveSnippetFile(app: App, name: string, content: string): Promise<void> {
+	const customCss = getCustomCss(app);
+	const path = customCss.getSnippetPath(name);
+	await app.vault.adapter.write(path, content);
+	invalidateSnippetCache(app, path);
+	await customCss.readSnippets(true);
 }
 
 export async function createSnippetFile(app: App, name: string, content: string): Promise<boolean> {

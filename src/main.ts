@@ -1,8 +1,9 @@
 import { Plugin, setIcon } from 'obsidian';
 import { DEFAULT_SETTINGS, SnippetToggleSettingTab, type SnippetToggleSettings } from './settings';
 import { getCustomCss } from './types';
+import { openSnippet } from './snippets';
 import { SnippetTogglePopup } from './ui/popup';
-import { CreateSnippetModal } from './ui/create-snippet-modal';
+import { SnippetEditorModal } from './ui/snippet-editor-modal';
 
 export default class SnippetTogglePlugin extends Plugin {
 	settings!: SnippetToggleSettings;
@@ -42,6 +43,7 @@ export default class SnippetTogglePlugin extends Plugin {
 
 	onunload() {
 		this.popup?.close();
+		this.settingsTab?.cleanup();
 	}
 
 	private onSnippetsChanged() {
@@ -61,7 +63,15 @@ export default class SnippetTogglePlugin extends Plugin {
 	}
 
 	openCreateSnippetModal() {
-		new CreateSnippetModal(this.app, this).open();
+		new SnippetEditorModal(this.app, this, { type: 'create' }).open();
+	}
+
+	editSnippet(name: string) {
+		if (this.settings.editSnippetAction === 'modal') {
+			new SnippetEditorModal(this.app, this, { type: 'edit', name }).open();
+		} else {
+			openSnippet(this.app, name);
+		}
 	}
 
 	async loadSettings() {
@@ -69,6 +79,9 @@ export default class SnippetTogglePlugin extends Plugin {
 		this.settings = Object.assign({}, DEFAULT_SETTINGS, data);
 		if (!this.settings.managedSnippets || typeof this.settings.managedSnippets !== 'object') {
 			this.settings.managedSnippets = {};
+		}
+		if (this.settings.editSnippetAction !== 'external' && this.settings.editSnippetAction !== 'modal') {
+			this.settings.editSnippetAction = DEFAULT_SETTINGS.editSnippetAction;
 		}
 	}
 

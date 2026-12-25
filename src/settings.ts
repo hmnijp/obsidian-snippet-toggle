@@ -1,12 +1,16 @@
 import { App, PluginSettingTab, Setting, setIcon } from 'obsidian';
 import type SnippetTogglePlugin from './main';
-import { getSnippetNames, isSnippetEnabled, openSnippet } from './snippets';
+import { getSnippetNames, isSnippetEnabled } from './snippets';
+import { CodeEditor } from './ui/code-editor';
+
+export type SnippetEditAction = 'external' | 'modal';
 
 export interface SnippetToggleSettings {
 	managedSnippets: Record<string, boolean>;
 	showSettingsRow: boolean;
 	popupScale: number;
 	snippetTemplate: string;
+	editSnippetAction: SnippetEditAction;
 }
 
 export const DEFAULT_SETTINGS: SnippetToggleSettings = {
@@ -14,10 +18,13 @@ export const DEFAULT_SETTINGS: SnippetToggleSettings = {
 	showSettingsRow: true,
 	popupScale: 1,
 	snippetTemplate: '',
+	editSnippetAction: 'external',
 };
 
 export class SnippetToggleSettingTab extends PluginSettingTab {
 	plugin: SnippetTogglePlugin;
+	private templateEditor: CodeEditor | null = null;
+	private templateSaveTimer: number | null = null;
 
 	constructor(app: App, plugin: SnippetTogglePlugin) {
 		super(app, plugin);
@@ -25,7 +32,21 @@ export class SnippetToggleSettingTab extends PluginSettingTab {
 		this.icon = 'palette';
 	}
 
+	cleanup(): void {
+		if (this.templateSaveTimer !== null) {
+			window.clearTimeout(this.templateSaveTimer);
+			this.templateSaveTimer = null;
+		}
+		this.templateEditor?.destroy();
+		this.templateEditor = null;
+	}
+
+	hide(): void {
+		this.cleanup();
+	}
+
 	display(): void {
+		this.cleanup();
 		const { containerEl } = this;
 		containerEl.empty();
 
@@ -62,17 +83,36 @@ export class SnippetToggleSettingTab extends PluginSettingTab {
 					}),
 			);
 
+		new Setting(ownSettings)
+			.setName('Edit snippet button')
+			.setDesc('How the pencil button opens a snippet.')
+			.addDropdown((dropdown) =>
+				dropdown
+					.addOption('external', 'System default app')
+					.addOption('modal', 'Built-in editor')
+					.setValue(this.plugin.settings.editSnippetAction)
+					.onChange(async (value) => {
+						this.plugin.settings.editSnippetAction = value === 'modal' ? 'modal' : 'external';
+						await this.plugin.saveSettings();
+					}),
+			);
+
 		const templateBlock = containerEl.createDiv({ cls: 'snippet-toggle-settings-block' });
 		templateBlock.createDiv({ text: 'Snippet template', cls: 'snippet-toggle-settings-block-title' });
-
-		const templateInput = templateBlock.createEl('textarea', {
-			cls: 'snippet-toggle-template-input',
-			attr: { placeholder: '/* CSS */', rows: '8' },
-		});
-		templateInput.value = this.plugin.settings.snippetTemplate;
-		templateInput.addEventListener('input', () => {
-			this.plugin.settings.snippetTemplate = templateInput.value;
-			void this.plugin.saveSettings();
+		this.templateEditor = new CodeEditor(templateBlock, {
+			value: this.plugin.settings.snippetTemplate,
+			compact: true,
+			ariaLabel: 'Snippet template',
+			onChange: (value) => {
+				this.plugin.settings.snippetTemplate = value;
+				if (this.templateSaveTimer !== null) {
+					window.clearTimeout(this.templateSaveTimer);
+				}
+				this.templateSaveTimer = window.setTimeout(() => {
+					this.templateSaveTimer = null;
+					void this.plugin.saveSettings();
+				}, 300);
+			},
 		});
 
 		const names = getSnippetNames(this.app);
@@ -100,9 +140,9 @@ export class SnippetToggleSettingTab extends PluginSettingTab {
 
 			const openIcon = setting.controlEl.createSpan({ cls: 'snippet-toggle-icon-button' });
 			setIcon(openIcon, 'pencil');
-			openIcon.setAttribute('aria-label', 'Open snippet');
+			openIcon.setAttribute('aria-label', 'Edit snippet');
 			openIcon.addEventListener('click', () => {
-				openSnippet(this.app, name);
+				this.plugin.editSnippet(name);
 			});
 
 			setting.addToggle((toggle) =>

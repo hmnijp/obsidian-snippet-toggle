@@ -4,6 +4,7 @@ export interface CustomCss {
 	snippets: string[];
 	enabledSnippets: Set<string>;
 	events: Events;
+	csscache?: Map<string, string>;
 	getSnippetsFolder(): string;
 	getSnippetPath(name: string): string;
 	setCssEnabledStatus(name: string, enabled: boolean): void;

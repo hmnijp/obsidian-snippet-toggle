@@ -3,7 +3,6 @@ import type SnippetTogglePlugin from '../main';
 import {
 	getSnippetNames,
 	isSnippetEnabled,
-	openSnippet,
 	openSnippetsFolder,
 	reloadSnippets,
 	setSnippetEnabled,
@@ -103,11 +102,11 @@ export class SnippetTogglePopup {
 
 			const openIcon = setting.controlEl.createSpan({ cls: 'snippet-toggle-icon-button' });
 			setIcon(openIcon, 'pencil');
-			openIcon.setAttribute('aria-label', 'Open snippet');
+			openIcon.setAttribute('aria-label', 'Edit snippet');
 			openIcon.addEventListener('click', (e) => {
 				e.stopPropagation();
-				openSnippet(this.plugin.app, name);
 				this.close();
+				this.plugin.editSnippet(name);
 			});
 
 			setting.addToggle((toggle) =>
