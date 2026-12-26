@@ -1,5 +1,6 @@
 import { Notice, Setting, setIcon } from 'obsidian';
 import type SnippetTogglePlugin from '../main';
+import { canOpenWithDefaultApp } from '../types';
 import {
 	getSnippetNames,
 	isSnippetEnabled,
@@ -182,14 +183,16 @@ export class SnippetTogglePopup {
 			this.plugin.openCreateSnippetModal();
 		});
 
-		const folderButton = this.createIconButton(actions, 'folder-open', 'Open snippets folder');
-		folderButton.addEventListener('click', (e) => {
-			e.stopPropagation();
-			void openSnippetsFolder(this.plugin.app).catch((err: unknown) => {
-				new Notice(`Failed to open snippets folder: ${err instanceof Error ? err.message : String(err)}`);
+		if (canOpenWithDefaultApp(this.plugin.app)) {
+			const folderButton = this.createIconButton(actions, 'folder-open', 'Open snippets folder');
+			folderButton.addEventListener('click', (e) => {
+				e.stopPropagation();
+				void openSnippetsFolder(this.plugin.app).catch((err: unknown) => {
+					new Notice(`Failed to open snippets folder: ${err instanceof Error ? err.message : String(err)}`);
+				});
+				this.close();
 			});
-			this.close();
-		});
+		}
 
 		const reloadButton = this.createIconButton(actions, 'refresh-cw', 'Reload snippets');
 		reloadButton.addEventListener('click', (e) => {

@@ -7,8 +7,8 @@ Quickly enable and disable Obsidian CSS snippets from the status bar.
 - Palette icon in the status bar
 - Floating popup with toggles for each selected snippet
 - Show all snippets button in the popup
-- Create snippet, open snippets folder and reload snippets buttons in the popup
-- Pencil button to open a snippet in the system default app or in the built-in CSS editor
+- Create snippet, open snippets folder (desktop only) and reload snippets buttons in the popup
+- Pencil button to open a snippet in the built-in CSS editor, or in the system default app (desktop only)
 - Settings tab to choose which snippets appear in the popup, adjust the popup scale and edit the snippet template
 
 ![screenshot](screenshot.webp)

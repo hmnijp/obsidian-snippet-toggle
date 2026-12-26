@@ -1,6 +1,7 @@
 import { App, PluginSettingTab, Setting, setIcon, type SettingDefinitionItem, type SettingGroupItem } from 'obsidian';
 import type SnippetTogglePlugin from './main';
 import { getSnippetNames, isSnippetEnabled } from './snippets';
+import { canOpenWithDefaultApp } from './types';
 import { CodeEditor } from './ui/code-editor';
 
 export type SnippetEditAction = 'external' | 'modal';
@@ -58,6 +59,33 @@ export class SnippetToggleSettingTab extends PluginSettingTab {
 			},
 		}));
 
+		const popupItems: SettingGroupItem[] = [
+			{
+				name: 'Show settings row',
+				desc: 'Show the bottom row of the popup with the settings, create, folder and reload buttons.',
+				control: { type: 'toggle', key: 'showSettingsRow' },
+			},
+			{
+				name: 'Popup scale',
+				desc: 'Scale of the snippet toggle popup.',
+				control: { type: 'slider', key: 'popupScale', min: 0.75, max: 1.5, step: 0.05 },
+			},
+		];
+		if (canOpenWithDefaultApp(this.app)) {
+			popupItems.push({
+				name: 'Edit snippet button',
+				desc: 'How the pencil button opens a snippet.',
+				control: {
+					type: 'dropdown',
+					key: 'editSnippetAction',
+					options: {
+						external: 'System default app',
+						modal: 'Built-in editor',
+					},
+				},
+			});
+		}
+
 		const snippetListItems: SettingGroupItem[] = [
 			{
 				id: 'snippets-description',
@@ -87,30 +115,7 @@ export class SnippetToggleSettingTab extends PluginSettingTab {
 				id: 'popup',
 				heading: 'Popup',
 				cls: 'snippet-toggle-settings-block',
-				items: [
-					{
-						name: 'Show settings row',
-						desc: 'Show the bottom row of the popup with the settings, create, folder and reload buttons.',
-						control: { type: 'toggle', key: 'showSettingsRow' },
-					},
-					{
-						name: 'Popup scale',
-						desc: 'Scale of the snippet toggle popup.',
-						control: { type: 'slider', key: 'popupScale', min: 0.75, max: 1.5, step: 0.05 },
-					},
-					{
-						name: 'Edit snippet button',
-						desc: 'How the pencil button opens a snippet.',
-						control: {
-							type: 'dropdown',
-							key: 'editSnippetAction',
-							options: {
-								external: 'System default app',
-								modal: 'Built-in editor',
-							},
-						},
-					},
-				],
+				items: popupItems,
 			},
 			{
 				type: 'group',

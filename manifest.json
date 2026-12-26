@@ -6,5 +6,5 @@
 	"description": "Quickly enable and disable CSS snippets from the status bar.",
 	"author": "hmnijp",
 	"authorUrl": "https://github.com/hmnijp/",
-	"isDesktopOnly": true
+	"isDesktopOnly": false
 }

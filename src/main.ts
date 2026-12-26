@@ -1,6 +1,6 @@
 import { Plugin, setIcon } from 'obsidian';
 import { DEFAULT_SETTINGS, SnippetToggleSettingTab, type SnippetToggleSettings } from './settings';
-import { getCustomCss } from './types';
+import { canOpenWithDefaultApp, getCustomCss } from './types';
 import { openSnippet } from './snippets';
 import { SnippetTogglePopup } from './ui/popup';
 import { SnippetEditorModal } from './ui/snippet-editor-modal';
@@ -67,7 +67,7 @@ export default class SnippetTogglePlugin extends Plugin {
 	}
 
 	editSnippet(name: string) {
-		if (this.settings.editSnippetAction === 'modal') {
+		if (this.settings.editSnippetAction === 'modal' || !canOpenWithDefaultApp(this.app)) {
 			new SnippetEditorModal(this.app, this, { type: 'edit', name }).open();
 		} else {
 			openSnippet(this.app, name);
