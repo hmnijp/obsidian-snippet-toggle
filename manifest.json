@@ -1,7 +1,7 @@
 {
 	"id": "snippet-toggle",
 	"name": "Snippet Toggle",
-	"version": "1.1.0",
+	"version": "1.1.1",
 	"minAppVersion": "1.13.0",
 	"description": "Quickly enable and disable CSS snippets from the status bar.",
 	"author": "hmnijp",

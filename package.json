@@ -1,6 +1,6 @@
 {
   "name": "snippet-toggle",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Quickly enable and disable CSS snippets from the status bar",
   "main": "main.js",
   "type": "module",
