@@ -1,4 +1,4 @@
-import { App, PluginSettingTab, Setting, setIcon } from 'obsidian';
+import { App, PluginSettingTab, Setting, setIcon, type SettingDefinitionItem, type SettingGroupItem } from 'obsidian';
 import type SnippetTogglePlugin from './main';
 import { getSnippetNames, isSnippetEnabled } from './snippets';
 import { CodeEditor } from './ui/code-editor';
@@ -47,114 +47,138 @@ export class SnippetToggleSettingTab extends PluginSettingTab {
 		this.cleanup();
 	}
 
-	display(): void {
-		this.cleanup();
-		const { containerEl } = this;
-		containerEl.empty();
+	getSettingDefinitions(): SettingDefinitionItem[] {
+		const names = getSnippetNames(this.app);
 
-		containerEl.createEl('p', {
-			text: 'Select snippets that will appear in the quick toggle popup. Only checked snippets are shown in the status bar overlay.',
-			cls: 'snippet-toggle-settings-desc',
+		const snippetItems: SettingGroupItem[] = names.map((name) => ({
+			id: `snippet-${name}`,
+			name,
+			render: (setting: Setting) => {
+				this.renderSnippetRow(setting, name);
+			},
+		}));
+
+		const snippetListItems: SettingGroupItem[] = [
+			{
+				id: 'snippets-description',
+				name: 'Select snippets that will appear in the quick toggle popup. Only checked snippets are shown in the status bar overlay.',
+				searchable: false,
+				render: (setting: Setting) => {
+					setting.settingEl.empty();
+					setting.settingEl.addClass('snippet-toggle-settings-desc');
+					setting.settingEl.createEl('p', {
+						text: 'Select snippets that will appear in the quick toggle popup. Only checked snippets are shown in the status bar overlay.',
+					});
+				},
+			},
+			...(snippetItems.length > 0
+				? snippetItems
+				: [{
+					id: 'no-snippets',
+					name: 'No snippets found.',
+					desc: 'Create a snippet from the popup or add a CSS file to the snippets folder.',
+					searchable: false,
+				} satisfies SettingGroupItem]),
+		];
+
+		return [
+			{
+				type: 'group',
+				id: 'popup',
+				heading: 'Popup',
+				cls: 'snippet-toggle-settings-block',
+				items: [
+					{
+						name: 'Show settings row',
+						desc: 'Show the bottom row of the popup with the settings, create, folder and reload buttons.',
+						control: { type: 'toggle', key: 'showSettingsRow' },
+					},
+					{
+						name: 'Popup scale',
+						desc: 'Scale of the snippet toggle popup.',
+						control: { type: 'slider', key: 'popupScale', min: 0.75, max: 1.5, step: 0.05 },
+					},
+					{
+						name: 'Edit snippet button',
+						desc: 'How the pencil button opens a snippet.',
+						control: {
+							type: 'dropdown',
+							key: 'editSnippetAction',
+							options: {
+								external: 'System default app',
+								modal: 'Built-in editor',
+							},
+						},
+					},
+				],
+			},
+			{
+				type: 'group',
+				id: 'snippets',
+				heading: 'Snippets',
+				items: snippetListItems,
+			},
+			{
+				type: 'group',
+				id: 'new-snippet',
+				heading: 'New snippet',
+				cls: 'snippet-toggle-settings-block',
+				items: [
+					{
+						name: 'Default name',
+						desc: 'Name prefilled when creating a new snippet. If a snippet with this name exists, a number is added.',
+						control: { type: 'text', key: 'defaultSnippetName', placeholder: 'Snippet' },
+					},
+					{
+						id: 'snippet-template',
+						name: 'Snippet template',
+						desc: 'CSS template inserted into a new snippet.',
+						render: (setting: Setting) => this.renderTemplateEditor(setting),
+					},
+				],
+			},
+		];
+	}
+
+	getControlValue(key: string): unknown {
+		return (this.plugin.settings as unknown as Record<string, unknown>)[key];
+	}
+
+	async setControlValue(key: string, value: unknown): Promise<void> {
+		(this.plugin.settings as unknown as Record<string, unknown>)[key] = value;
+		await this.plugin.saveSettings();
+	}
+
+	private renderSnippetRow(setting: Setting, name: string): void {
+		const isEnabled = isSnippetEnabled(this.app, name);
+
+		setting.settingEl.addClass(isEnabled ? 'snippet-toggle-enabled' : 'snippet-toggle-disabled');
+
+		const indicator = setting.settingEl.createSpan({ cls: 'snippet-toggle-indicator' });
+		setting.settingEl.prepend(indicator);
+
+		const openIcon = setting.controlEl.createSpan({ cls: 'snippet-toggle-icon-button' });
+		setIcon(openIcon, 'pencil');
+		openIcon.setAttribute('aria-label', 'Edit snippet');
+		openIcon.addEventListener('click', () => {
+			this.plugin.editSnippet(name);
 		});
 
-		const ownSettings = containerEl.createDiv({ cls: 'snippet-toggle-settings-block' });
-		ownSettings.createDiv({ text: 'Popup', cls: 'snippet-toggle-settings-block-title' });
+		setting.addToggle((toggle) =>
+			toggle
+				.setValue(this.plugin.settings.managedSnippets[name] ?? false)
+				.onChange(async (value) => {
+					this.plugin.settings.managedSnippets[name] = value;
+					await this.plugin.saveSettings();
+				}),
+		);
+	}
 
-		new Setting(ownSettings)
-			.setName('Show settings row')
-			.setDesc('Show the bottom row of the popup with the settings, create, folder and reload buttons.')
-			.addToggle((toggle) =>
-				toggle
-					.setValue(this.plugin.settings.showSettingsRow)
-					.onChange(async (value) => {
-						this.plugin.settings.showSettingsRow = value;
-						await this.plugin.saveSettings();
-					}),
-			);
+	private renderTemplateEditor(setting: Setting): () => void {
+		this.cleanup();
+		setting.settingEl.addClass('snippet-toggle-template-row');
 
-		new Setting(ownSettings)
-			.setName('Popup scale')
-			.setDesc('Scale of the snippet toggle popup.')
-			.addSlider((slider) =>
-				slider
-					.setLimits(0.75, 1.5, 0.05)
-					.setValue(this.plugin.settings.popupScale)
-					.onChange(async (value) => {
-						this.plugin.settings.popupScale = value;
-						await this.plugin.saveSettings();
-					}),
-			);
-
-		new Setting(ownSettings)
-			.setName('Edit snippet button')
-			.setDesc('How the pencil button opens a snippet.')
-			.addDropdown((dropdown) =>
-				dropdown
-					.addOption('external', 'System default app')
-					.addOption('modal', 'Built-in editor')
-					.setValue(this.plugin.settings.editSnippetAction)
-					.onChange(async (value) => {
-						this.plugin.settings.editSnippetAction = value === 'modal' ? 'modal' : 'external';
-						await this.plugin.saveSettings();
-					}),
-			);
-
-		const names = getSnippetNames(this.app);
-		if (names.length === 0) {
-			containerEl.createEl('p', {
-				text: 'No snippets found. Create a snippet from the popup or add a CSS file to the snippets folder.',
-				cls: 'snippet-toggle-settings-desc',
-			});
-		}
-
-		for (const name of names) {
-			const isEnabled = isSnippetEnabled(this.app, name);
-
-			const setting = new Setting(containerEl).setName(name);
-
-			if (isEnabled) {
-				setting.settingEl.addClass('snippet-toggle-enabled');
-			} else {
-				setting.settingEl.addClass('snippet-toggle-disabled');
-			}
-
-			const indicator = setting.settingEl.createSpan({ cls: 'snippet-toggle-indicator' });
-			setting.settingEl.prepend(indicator);
-
-			const openIcon = setting.controlEl.createSpan({ cls: 'snippet-toggle-icon-button' });
-			setIcon(openIcon, 'pencil');
-			openIcon.setAttribute('aria-label', 'Edit snippet');
-			openIcon.addEventListener('click', () => {
-				this.plugin.editSnippet(name);
-			});
-
-			setting.addToggle((toggle) =>
-				toggle
-					.setValue(this.plugin.settings.managedSnippets[name] ?? false)
-					.onChange(async (value) => {
-						this.plugin.settings.managedSnippets[name] = value;
-						await this.plugin.saveSettings();
-					}),
-			);
-		}
-
-		const templateBlock = containerEl.createDiv({ cls: 'snippet-toggle-settings-block' });
-		templateBlock.createDiv({ text: 'Snippet template', cls: 'snippet-toggle-settings-block-title' });
-
-		new Setting(templateBlock)
-			.setName('Default name')
-			.setDesc('Name prefilled when creating a new snippet. If a snippet with this name exists, a number is added.')
-			.addText((text) =>
-				text
-					.setPlaceholder('Snippet')
-					.setValue(this.plugin.settings.defaultSnippetName)
-					.onChange(async (value) => {
-						this.plugin.settings.defaultSnippetName = value;
-						await this.plugin.saveSettings();
-					}),
-			);
-
-		this.templateEditor = new CodeEditor(templateBlock, {
+		this.templateEditor = new CodeEditor(setting.settingEl, {
 			value: this.plugin.settings.snippetTemplate,
 			autoHeight: true,
 			ariaLabel: 'Snippet template',
@@ -169,5 +193,9 @@ export class SnippetToggleSettingTab extends PluginSettingTab {
 				}, 300);
 			},
 		});
+
+		return () => {
+			this.cleanup();
+		};
 	}
 }

@@ -49,7 +49,7 @@ export default class SnippetTogglePlugin extends Plugin {
 	private onSnippetsChanged() {
 		this.popup?.refresh();
 		if (this.settingsTab.containerEl.offsetParent !== null) {
-			this.settingsTab.display();
+			this.settingsTab.update();
 		}
 	}
 

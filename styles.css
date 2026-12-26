@@ -91,24 +91,44 @@
   font-size: var(--font-ui-smaller);
 }
 
+.snippet-toggle-settings-desc.setting-item {
+  display: block;
+  padding: 0 var(--size-4-2) var(--size-4-2);
+  border-bottom: none;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.snippet-toggle-settings-desc p {
+  margin: 0;
+}
+
 .snippet-toggle-settings-block {
   margin-bottom: var(--size-4-4);
+}
+
+.snippet-toggle-settings-block > .setting-items {
   padding: var(--size-4-2) var(--size-4-3);
   border: 1px solid var(--background-modifier-border);
   border-radius: var(--radius-m);
   background: var(--background-secondary);
 }
 
-.snippet-toggle-settings-block-title {
-  margin-bottom: var(--size-4-2);
-  color: var(--text-normal);
-  font-size: var(--font-ui-medium);
-  font-weight: var(--font-semibold);
+.snippet-toggle-settings-block > .setting-items > .setting-item:last-child {
+  border-bottom: none;
 }
 
-.snippet-toggle-settings-block .setting-item:last-child {
-  border-bottom: none;
-  padding-bottom: 0;
+.snippet-toggle-template-row {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.snippet-toggle-template-row .setting-item-control {
+  display: none;
+}
+
+.snippet-toggle-template-row .snippet-toggle-code-editor {
+  margin-top: var(--size-4-2);
 }
 
 .snippet-toggle-code-editor {
@@ -180,12 +200,6 @@
 .snippet-toggle-code-editor .cm-lineNumbers .cm-gutterElement {
   min-width: 32px;
   padding: 0 var(--size-4-1) 0 var(--size-4-2);
-}
-
-.snippet-toggle-settings-desc {
-  margin-bottom: var(--size-4-4);
-  color: var(--text-muted);
-  font-size: var(--font-ui-smaller);
 }
 
 .snippet-toggle-indicator {
