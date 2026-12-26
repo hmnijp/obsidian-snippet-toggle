@@ -1,5 +1,5 @@
 {
-  "name": "obsidian-snippet-toggle",
+  "name": "snippet-toggle",
   "version": "1.0.0",
   "description": "Quickly enable and disable CSS snippets from the status bar",
   "main": "main.js",

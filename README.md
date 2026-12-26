@@ -30,7 +30,7 @@ Select the toggle next to a snippet to enable or disable it. Select the pencil t
 ## Installation
 
 1. Download `main.js`, `manifest.json`, and `styles.css` from the [latest release](https://github.com/hmnijp/obsidian-snippet-toggle/releases).
-2. Copy them to `VaultFolder/.obsidian/plugins/obsidian-snippet-toggle/`.
+2. Copy them to `VaultFolder/.obsidian/plugins/snippet-toggle/`.
 3. Enable the plugin in **Settings → Community plugins**.
 
 ### BRAT
