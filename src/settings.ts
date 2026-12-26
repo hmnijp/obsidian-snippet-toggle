@@ -58,7 +58,7 @@ export class SnippetToggleSettingTab extends PluginSettingTab {
 		});
 
 		const ownSettings = containerEl.createDiv({ cls: 'snippet-toggle-settings-block' });
-		ownSettings.createDiv({ text: 'Plugin settings', cls: 'snippet-toggle-settings-block-title' });
+		ownSettings.createDiv({ text: 'Popup', cls: 'snippet-toggle-settings-block-title' });
 
 		new Setting(ownSettings)
 			.setName('Show settings row')
